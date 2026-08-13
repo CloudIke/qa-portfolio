@@ -13,13 +13,17 @@
 
 ## Business Impact
 
-- **Fulfillment risk** - pharmacy staff cannot match a prescription to the correct patient by name.
-- **Financial/audit risk** - revenue-per-patient reporting and audit trail accuracy break, since sales are attributed to a non-existent patient.
+- **Fulfillment risk** : pharmacy staff cannot match a prescription to the correct patient by name.
+- **Financial/audit risk** : revenue-per-patient reporting and audit trail accuracy break, since sales are attributed to a non-existent patient.
 
 ## Root Cause Analysis
 
-Reproduced end-to-end (mobile to inventory to invoice) and confirmed the value was already broken at the first handoff point - the API payload from mobile to inventory - not introduced later in the inventory UI. This ruled out a display bug and reframed the fix from a UI patch to a payload/mapping fix, changing which team needed to own it.
+Tested each stage of the flow separately (mobile app, inventory, invoice) to isolate where the corrupted value first appeared. The data was already broken when it hit inventory, before inventory displayed anything.
+
+This ruled out a UI display bug and confirmed the payload sent from mobile to inventory was the source. That distinction changed which team owned the fix: not a UI patch, a payload mapping fix.
 
 ## Recommendation
 
-Fix the payload mapping at the source, add regression coverage on this handoff (previously untested), and audit existing production records for the same corrupted value before next release.
+- Fix the payload mapping at the source (mobile-to-inventory handoff)
+- Add regression coverage for this handoff, it had none before this bug
+- Audit existing production records for the same corrupted value before next release
